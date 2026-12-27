@@ -20,7 +20,7 @@ header button svg{width:18px;height:18px;fill:#2563eb;display:block}
 body.dark #login p{color:#93c5fd}
 #app{flex:1;display:none;flex-direction:column;max-width:600px;width:100%;margin:auto;min-height:0}
 #chat{flex:1;overflow-y:auto;padding:14px}
-.bot,.user{padding:10px 14px;margin:8px 0;border-radius:16px;max-width:80%;white-space:pre-wrap;line-height:1.6;unicode-bidi:plaintext;text-align:start}
+.bot,.user{padding:10px 14px;margin:8px 0;border-radius:16px;max-width:80%;line-height:1.7;unicode-bidi:plaintext;text-align:start;word-wrap:break-word}
 .bot{background:#fff;color:#000}
 body.dark .bot{background:#1e293b;color:#fff}
 .user{background:#2563eb;color:#fff;margin-right:auto}
@@ -130,6 +130,15 @@ const $ = id => document.getElementById(id);
 let user = null, history = [], chatId = Date.now(), chatTitle = "", menuChat = null, pendingImage = null;
 let voiceMode = false, recognizer = null, registerMode = false;
 speechSynthesis.getVoices();
+
+function format(text) {
+  return text
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+    .replace(/\*(.+?)\*/g, "<i>$1</i>")
+    .replace(/^#{1,3}\s*(.+)$/gm, "<b>$1</b>")
+    .replace(/\n/g, "<br>");
+}
 
 if (localStorage.getItem("dark") === "1") document.body.classList.add("dark");
 $("darkBtn").textContent = document.body.classList.contains("dark") ? "☀️" : "🌙";
@@ -331,7 +340,7 @@ function add(text, cls, imgUrl) {
   let d = document.createElement("div");
   d.className = cls;
   if (imgUrl) { let i = document.createElement("img"); i.src = imgUrl; d.appendChild(i); }
-  if (text) d.appendChild(document.createTextNode(text));
+  if (text) { let s = document.createElement("span"); s.innerHTML = format(text); d.appendChild(s); }
   $("chat").appendChild(d);
   $("chat").scrollTop = $("chat").scrollHeight;
   return d;
@@ -408,7 +417,7 @@ async function sendText(text) {
   let wait = add("عم فكر...", "bot");
   try {
     let reply = await askGemini();
-    wait.textContent = reply;
+    wait.innerHTML = format(reply);
     history.push({role:"model", parts:[{text: reply}]});
     saveChat();
     if (!chatTitle) makeTitle();
@@ -432,7 +441,7 @@ async function send() {
   let wait = add("عم فكر...", "bot");
   try {
     let reply = await askGemini();
-    wait.textContent = reply;
+    wait.innerHTML = format(reply);
     history.push({role:"model", parts:[{text: reply}]});
     saveChat();
     if (!chatTitle) makeTitle();
