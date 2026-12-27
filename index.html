@@ -5,29 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MindMate</title>
 <style>
-body{margin:0;font-family:Arial;background:#ede9fe;height:100vh;display:flex;flex-direction:column}
-header{background:#7c3aed;color:#fff;padding:14px;text-align:center;position:relative}
-header button{background:#fff;color:#7c3aed;border:0;border-radius:8px;padding:6px 12px}
+body{margin:0;font-family:Arial;background:#dbeafe;height:100vh;display:flex;flex-direction:column}
+header{background:#2563eb;color:#fff;padding:14px;text-align:center;position:relative}
+header button{background:#fff;color:#2563eb;border:0;border-radius:8px;padding:6px 12px}
 #out{float:left}
 #archiveBtn{float:right;font-size:18px}
 #login{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
-#login button{background:#fff;border:1px solid #ccc;border-radius:12px;padding:14px 24px;font-size:17px}
+#login button{background:#fff;border:1px solid #2563eb;color:#2563eb;border-radius:12px;padding:14px 24px;font-size:17px}
 #app{flex:1;display:none;flex-direction:column;max-width:600px;width:100%;margin:auto;min-height:0}
 #chat{flex:1;overflow-y:auto;padding:14px}
 .bot,.user{padding:10px 14px;margin:8px 0;border-radius:16px;max-width:80%;white-space:pre-wrap;line-height:1.6}
 .bot{background:#fff}
-.user{background:#7c3aed;color:#fff;margin-right:auto}
-#bar{display:flex;gap:8px;padding:12px}
-#msg{flex:1;padding:13px;border-radius:24px;border:1px solid #7c3aed;font-size:16px}
-#send{background:#7c3aed;color:#fff;border:0;border-radius:24px;padding:0 22px;font-size:16px}
-#panel{position:fixed;top:0;right:0;width:82%;max-width:340px;height:100%;background:#fff;z-index:10;padding:18px;box-sizing:border-box;overflow-y:auto;display:none;box-shadow:-4px 0 20px rgba(0,0,0,.2)}
+.user{background:#2563eb;color:#fff;margin-right:auto}
+.user img,.bot img{max-width:100%;border-radius:12px;display:block;margin-bottom:6px}
+#preview{display:none;padding:8px 12px}
+#preview img{width:70px;height:70px;object-fit:cover;border-radius:12px;vertical-align:middle}
+#removeImg{background:#2563eb;color:#fff;border:0;border-radius:50%;width:28px;height:28px;font-size:15px}
+#bar{display:flex;gap:8px;padding:12px;align-items:center}
+#msg{flex:1;padding:13px;border-radius:24px;border:1px solid #2563eb;font-size:16px}
+#send{background:#2563eb;color:#fff;border:0;border-radius:24px;padding:13px 22px;font-size:16px}
+#attach{background:#2563eb;color:#fff;border:0;border-radius:50%;width:48px;height:48px;font-size:26px;flex-shrink:0}
+#panel{position:fixed;top:0;right:0;width:82%;max-width:340px;height:100%;background:#eff6ff;z-index:10;padding:18px;box-sizing:border-box;overflow-y:auto;display:none;box-shadow:-4px 0 20px rgba(0,0,0,.2)}
 #panel img{width:70px;height:70px;border-radius:50%}
-.chatItem{background:#ede9fe;border-radius:12px;padding:12px;margin:10px 0;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#newChat{width:100%;background:#7c3aed;color:#fff;border:0;border-radius:12px;padding:13px;font-size:16px}
-#closePanel{float:left;background:#eee;border:0;border-radius:8px;padding:6px 12px}
-#menu{position:fixed;left:12px;right:12px;bottom:12px;background:#2b2b2b;color:#fff;border-radius:20px;padding:8px;z-index:30;display:none;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.chatItem{background:#dbeafe;border-radius:12px;padding:12px;margin:10px 0;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#newChat{width:100%;background:#2563eb;color:#fff;border:0;border-radius:12px;padding:13px;font-size:16px}
+#closePanel{float:left;background:#dbeafe;color:#2563eb;border:0;border-radius:8px;padding:6px 12px}
+#menu{position:fixed;left:12px;right:12px;bottom:12px;background:#1e3a8a;color:#fff;border-radius:20px;padding:8px;z-index:30;display:none;box-shadow:0 8px 30px rgba(0,0,0,.4)}
 #menu button{display:block;width:100%;background:none;border:0;color:#fff;text-align:right;font-size:17px;padding:15px;border-radius:14px}
-#menu button:active{background:#444}
+#menu button:active{background:#2563eb}
 #menu .danger{color:#ff6b6b}
 #shade{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20;display:none}
 </style>
@@ -63,7 +68,10 @@ header button{background:#fff;color:#7c3aed;border:0;border-radius:8px;padding:6
 
 <div id="app">
 <div id="chat"></div>
+<div id="preview"><img id="previewImg"> <button id="removeImg">✕</button></div>
 <div id="bar">
+<button id="attach">＋</button>
+<input type="file" id="file" accept="image/*" style="display:none">
 <input id="msg" placeholder="اكتب هون...">
 <button id="send">إرسال</button>
 </div>
@@ -82,7 +90,7 @@ const firebaseConfig = {
 };
 const auth = getAuth(initializeApp(firebaseConfig));
 const $ = id => document.getElementById(id);
-let user = null, history = [], chatId = Date.now(), chatTitle = "", menuChat = null;
+let user = null, history = [], chatId = Date.now(), chatTitle = "", menuChat = null, pendingImage = null;
 
 $("google").onclick = () => signInWithPopup(auth, new GoogleAuthProvider());
 $("out").onclick = () => signOut(auth);
@@ -90,6 +98,19 @@ $("archiveBtn").onclick = () => { showList(); $("panel").style.display = "block"
 $("closePanel").onclick = () => $("panel").style.display = "none";
 $("newChat").onclick = () => { startChat(); $("panel").style.display = "none"; };
 $("shade").onclick = closeMenu;
+$("attach").onclick = () => $("file").click();
+$("removeImg").onclick = () => { pendingImage = null; $("preview").style.display = "none"; $("file").value = ""; };
+$("file").onchange = () => {
+  let f = $("file").files[0];
+  if (!f) return;
+  let reader = new FileReader();
+  reader.onload = () => {
+    pendingImage = {mime: f.type, data: reader.result.split(",")[1], url: reader.result};
+    $("previewImg").src = reader.result;
+    $("preview").style.display = "block";
+  };
+  reader.readAsDataURL(f);
+};
 
 function closeMenu() { $("menu").style.display = "none"; $("shade").style.display = "none"; }
 function openMenu(c) {
@@ -147,9 +168,11 @@ function startChat() {
   history = []; chatId = Date.now(); chatTitle = ""; $("chat").innerHTML = "";
   add("مرحباً " + user.displayName.split(" ")[0] + "، كيف يمكنني مساعدتك؟", "bot");
 }
-function add(text, cls) {
+function add(text, cls, imgUrl) {
   let d = document.createElement("div");
-  d.className = cls; d.textContent = text;
+  d.className = cls;
+  if (imgUrl) { let i = document.createElement("img"); i.src = imgUrl; d.appendChild(i); }
+  if (text) d.appendChild(document.createTextNode(text));
   $("chat").appendChild(d);
   $("chat").scrollTop = $("chat").scrollHeight;
   return d;
@@ -159,7 +182,9 @@ function saveChat() {
   if (!history.length) return;
   let old = loadChats().find(c => c.id === chatId);
   let chats = loadChats().filter(c => c.id !== chatId);
-  chats.unshift({id: chatId, title: chatTitle || history[0].parts[0].text.slice(0,40), date: new Date().toLocaleString("ar"), messages: history, pinned: old ? old.pinned : false});
+  let clean = history.map(m => ({role: m.role, parts: m.parts.map(p => p.inline_data ? {text: "[صورة]"} : p)}));
+  let firstText = (clean.find(m => m.role === "user") || clean[0]).parts.map(p => p.text || "").join(" ");
+  chats.unshift({id: chatId, title: chatTitle || firstText.slice(0,40), date: new Date().toLocaleString("ar"), messages: clean, pinned: old ? old.pinned : false});
   storeChats(chats.slice(0,50));
 }
 function showList() {
@@ -181,7 +206,7 @@ function showList() {
     d.onclick = () => {
       if (longPressed) return;
       chatId = c.id; chatTitle = c.title; history = c.messages; $("chat").innerHTML = "";
-      history.forEach(m => add(m.parts[0].text, m.role === "user" ? "user" : "bot"));
+      history.forEach(m => add(m.parts.map(p => p.text || "").join(" "), m.role === "user" ? "user" : "bot"));
       $("panel").style.display = "none";
     };
     $("list").appendChild(d);
@@ -193,7 +218,7 @@ async function makeTitle() {
     let r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + key, {
       method: "POST",
       headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({contents: [{role:"user", parts:[{text:"اعط عنواناً قصيراً من كلمتين أو ثلاث كلمات لهذه المحادثة، العنوان فقط بدون أي شرح:\n" + history.map(m => m.parts[0].text).join("\n")}]}]})
+      body: JSON.stringify({contents: [{role:"user", parts:[{text:"اعط عنواناً قصيراً من كلمتين أو ثلاث كلمات لهذه المحادثة، العنوان فقط بدون أي شرح:\n" + history.map(m => m.parts.map(p => p.text || "[صورة]").join(" ")).join("\n")}]}]})
     });
     let data = await r.json();
     chatTitle = data.candidates[0].content.parts.map(p => p.text || "").join("").trim().slice(0,40);
@@ -202,10 +227,15 @@ async function makeTitle() {
 }
 async function send() {
   let text = $("msg").value.trim();
-  if (!text) return;
+  if (!text && !pendingImage) return;
   $("msg").value = "";
-  add(text, "user");
-  history.push({role:"user", parts:[{text}]});
+  let img = pendingImage;
+  pendingImage = null; $("preview").style.display = "none"; $("file").value = "";
+  add(text, "user", img ? img.url : null);
+  let parts = [];
+  if (img) parts.push({inline_data: {mime_type: img.mime, data: img.data}});
+  parts.push({text: text || "شو هاي الصورة؟ اوصفلي ياها"});
+  history.push({role:"user", parts});
   saveChat();
   let wait = add("عم فكر...", "bot");
   try {
