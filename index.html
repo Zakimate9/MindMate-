@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MindMate</title>
+<style>
+body{font-family:sans-serif;text-align:center;padding:40px 20px;background:#f5f7fb}
+button{background:#4285f4;color:#fff;border:0;padding:14px 24px;border-radius:10px;font-size:16px}
+#logoutBtn{background:#e53935}
+</style>
+</head>
+<body>
+<h1>MindMate</h1>
+<p id="userInfo">سجل دخولك لتكمل</p>
+<button id="loginBtn">تسجيل الدخول بـ Google</button>
+<button id="logoutBtn" style="display:none">تسجيل الخروج</button>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAeGEgmVROw-FmbNNYFyk8w8wTZpu6DnfU",
+  authDomain: "mindmate-cb0ad.firebaseapp.com",
+  projectId: "mindmate-cb0ad",
+  storageBucket: "mindmate-cb0ad.firebasestorage.app",
+  messagingSenderId: "820775493565",
+  appId: "1:820775493565:web:d86ca738e9a198241efcd4"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const provider = new GoogleAuthProvider();
+
+loginBtn.onclick = () => signInWithPopup(auth, provider);
+logoutBtn.onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, (user) => {
+  loginBtn.style.display = user ? "none" : "inline-block";
+  logoutBtn.style.display = user ? "inline-block" : "none";
+  userInfo.textContent = user ? "أهلاً " + user.displayName : "سجل دخولك لتكمل";
+});
+</script>
+</body>
+</html>
