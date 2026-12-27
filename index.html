@@ -120,6 +120,7 @@ const auth = getAuth(initializeApp(firebaseConfig));
 const $ = id => document.getElementById(id);
 let user = null, history = [], chatId = Date.now(), chatTitle = "", menuChat = null, pendingImage = null;
 let voiceMode = false, recognizer = null;
+speechSynthesis.getVoices();
 
 if (localStorage.getItem("dark") === "1") document.body.classList.add("dark");
 $("darkBtn").textContent = document.body.classList.contains("dark") ? "☀️" : "🌙";
@@ -133,10 +134,14 @@ $("darkBtn").onclick = () => {
 function speak(text, done) {
   speechSynthesis.cancel();
   let u = new SpeechSynthesisUtterance(text.replace(/[*#_]/g, ""));
-  u.lang = "ar-SA";
+  let voices = speechSynthesis.getVoices();
+  let ar = voices.find(v => v.lang.startsWith("ar"));
+  if (ar) { u.voice = ar; u.lang = ar.lang; } else u.lang = "ar-SA";
+  u.rate = 1;
   u.onend = () => { if (done) done(); };
   u.onerror = () => { if (done) done(); };
   speechSynthesis.speak(u);
+  speechSynthesis.resume();
 }
 function listenOnce(onText) {
   let SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -160,7 +165,9 @@ $("mic").onclick = () => {
 $("voiceBtn").onclick = () => {
   voiceMode = true;
   $("voiceScreen").style.display = "flex";
-  voiceListen();
+  $("orb").className = "speaking";
+  $("voiceStatus").textContent = "عم بحكي...";
+  speak("أهلاً فيك، عم بسمعك", () => voiceListen());
 };
 $("closeVoice").onclick = () => {
   voiceMode = false;
