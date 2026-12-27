@@ -22,7 +22,8 @@ header button{background:#fff;color:#7c3aed;border:0;border-radius:8px;padding:6
 #send{background:#7c3aed;color:#fff;border:0;border-radius:24px;padding:0 22px;font-size:16px}
 #panel{position:fixed;top:0;right:0;width:82%;max-width:340px;height:100%;background:#fff;z-index:10;padding:18px;box-sizing:border-box;overflow-y:auto;display:none;box-shadow:-4px 0 20px rgba(0,0,0,.2)}
 #panel img{width:70px;height:70px;border-radius:50%}
-.chatItem{background:#ede9fe;border-radius:12px;padding:12px;margin:10px 0;cursor:pointer}
+.chatItem{background:#ede9fe;border-radius:12px;padding:12px;margin:10px 0;cursor:pointer;position:relative}
+.del{float:left;background:#fff;border:0;border-radius:8px;padding:6px 10px;font-size:16px}
 #newChat{width:100%;background:#7c3aed;color:#fff;border:0;border-radius:12px;padding:13px;font-size:16px}
 #closePanel{float:left;background:#eee;border:0;border-radius:8px;padding:6px 12px}
 </style>
@@ -70,7 +71,7 @@ const firebaseConfig = {
 };
 const auth = getAuth(initializeApp(firebaseConfig));
 const $ = id => document.getElementById(id);
-let user = null, history = [], chatId = Date.now();
+let user = null, history = [], chatId = Date.now(), chatTitle = "";
 
 $("google").onclick = () => signInWithPopup(auth, new GoogleAuthProvider());
 $("out").onclick = () => signOut(auth);
@@ -97,7 +98,7 @@ onAuthStateChanged(auth, u => {
 });
 
 function startChat() {
-  history = []; chatId = Date.now(); $("chat").innerHTML = "";
+  history = []; chatId = Date.now(); chatTitle = ""; $("chat").innerHTML = "";
   add("مرحباً " + user.displayName.split(" ")[0] + "، كيف يمكنني مساعدتك؟", "bot");
 }
 function add(text, cls) {
@@ -111,7 +112,7 @@ function loadChats() { return JSON.parse(localStorage.getItem("chats_" + user.ui
 function saveChat() {
   if (!history.length) return;
   let chats = loadChats().filter(c => c.id !== chatId);
-  chats.unshift({id: chatId, title: history[0].parts[0].text.slice(0,40), date: new Date().toLocaleString("ar"), messages: history});
+  chats.unshift({id: chatId, title: chatTitle || history[0].parts[0].text.slice(0,40), date: new Date().toLocaleString("ar"), messages: history});
   localStorage.setItem("chats_" + user.uid, JSON.stringify(chats.slice(0,50)));
 }
 function showList() {
@@ -120,15 +121,35 @@ function showList() {
   chats.forEach(c => {
     let d = document.createElement("div");
     d.className = "chatItem";
-    d.innerHTML = "<b></b><br><small>" + c.date + "</small>";
+    d.innerHTML = "<button class='del'>🗑️</button><b></b><br><small>" + c.date + "</small>";
     d.querySelector("b").textContent = c.title;
+    d.querySelector(".del").onclick = e => {
+      e.stopPropagation();
+      if (confirm("تحذف هالمحادثة نهائياً؟")) {
+        localStorage.setItem("chats_" + user.uid, JSON.stringify(loadChats().filter(x => x.id !== c.id)));
+        showList();
+      }
+    };
     d.onclick = () => {
-      chatId = c.id; history = c.messages; $("chat").innerHTML = "";
+      chatId = c.id; chatTitle = c.title; history = c.messages; $("chat").innerHTML = "";
       history.forEach(m => add(m.parts[0].text, m.role === "user" ? "user" : "bot"));
       $("panel").style.display = "none";
     };
     $("list").appendChild(d);
   });
+}
+async function makeTitle() {
+  try {
+    let key = localStorage.getItem("geminiKey");
+    let r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + key, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({contents: [{role:"user", parts:[{text:"اعط عنواناً قصيراً من كلمتين أو ثلاث كلمات لهذه المحادثة، العنوان فقط بدون أي شرح:\n" + history.map(m => m.parts[0].text).join("\n")}]}]})
+    });
+    let data = await r.json();
+    chatTitle = data.candidates[0].content.parts.map(p => p.text || "").join("").trim().slice(0,40);
+    saveChat();
+  } catch(e) {}
 }
 async function send() {
   let text = $("msg").value.trim();
@@ -154,6 +175,7 @@ async function send() {
     wait.textContent = reply;
     history.push({role:"model", parts:[{text: reply}]});
     saveChat();
+    if (!chatTitle) makeTitle();
   } catch(e) {
     wait.textContent = "صار خطأ: " + e.message;
   }
