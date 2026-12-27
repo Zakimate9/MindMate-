@@ -12,8 +12,12 @@ header button{background:#fff;color:#2563eb;border:0;border-radius:8px;padding:6
 header button svg{width:18px;height:18px;fill:#2563eb;display:block}
 #leftBtns{float:left}
 #archiveBtn{float:right;font-size:18px}
-#login{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
-#login button{background:#fff;border:1px solid #2563eb;color:#2563eb;border-radius:12px;padding:14px 24px;font-size:17px}
+#login{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
+#login button{background:#fff;border:1px solid #2563eb;color:#2563eb;border-radius:12px;padding:14px 24px;font-size:17px;width:100%;max-width:320px}
+#login input{width:100%;max-width:320px;padding:14px;border-radius:12px;border:1px solid #2563eb;font-size:16px;box-sizing:border-box}
+#login .main{background:#2563eb;color:#fff}
+#login p{margin:0;color:#2563eb;cursor:pointer}
+body.dark #login p{color:#93c5fd}
 #app{flex:1;display:none;flex-direction:column;max-width:600px;width:100%;margin:auto;min-height:0}
 #chat{flex:1;overflow-y:auto;padding:14px}
 .bot,.user{padding:10px 14px;margin:8px 0;border-radius:16px;max-width:80%;white-space:pre-wrap;line-height:1.6;unicode-bidi:plaintext;text-align:start}
@@ -91,6 +95,11 @@ body.dark .chatItem{background:#334155}
 <div id="login">
 <h2>أهلاً فيك بـ MindMate</h2>
 <button id="google">تسجيل الدخول بـ Google</button>
+<input id="name" placeholder="اسمك" style="display:none">
+<input id="email" type="email" placeholder="الإيميل">
+<input id="password" type="password" placeholder="كلمة السر">
+<button id="emailBtn" class="main">دخول بالإيميل</button>
+<p id="toggleAuth">ما عندك حساب؟ إنشاء حساب جديد</p>
 </div>
 
 <div id="app">
@@ -107,7 +116,7 @@ body.dark .chatItem{background:#334155}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 const firebaseConfig = {
   apiKey: "AIzaSyAeGEgmVROw-FmbNNYFyk8w8wTZpu6DnfU",
   authDomain: "mindmate-cb0ad.firebaseapp.com",
@@ -119,7 +128,7 @@ const firebaseConfig = {
 const auth = getAuth(initializeApp(firebaseConfig));
 const $ = id => document.getElementById(id);
 let user = null, history = [], chatId = Date.now(), chatTitle = "", menuChat = null, pendingImage = null;
-let voiceMode = false, recognizer = null;
+let voiceMode = false, recognizer = null, registerMode = false;
 speechSynthesis.getVoices();
 
 if (localStorage.getItem("dark") === "1") document.body.classList.add("dark");
@@ -129,6 +138,29 @@ $("darkBtn").onclick = () => {
   let d = document.body.classList.contains("dark");
   localStorage.setItem("dark", d ? "1" : "0");
   $("darkBtn").textContent = d ? "☀️" : "🌙";
+};
+
+$("toggleAuth").onclick = () => {
+  registerMode = !registerMode;
+  $("name").style.display = registerMode ? "block" : "none";
+  $("emailBtn").textContent = registerMode ? "إنشاء حساب" : "دخول بالإيميل";
+  $("toggleAuth").textContent = registerMode ? "عندك حساب؟ سجل دخول" : "ما عندك حساب؟ إنشاء حساب جديد";
+};
+$("emailBtn").onclick = async () => {
+  let email = $("email").value.trim(), pass = $("password").value;
+  if (!email || !pass) { alert("حط الإيميل وكلمة السر"); return; }
+  try {
+    if (registerMode) {
+      let cred = await createUserWithEmailAndPassword(auth, email, pass);
+      let name = $("name").value.trim();
+      if (name) await updateProfile(cred.user, {displayName: name});
+      location.reload();
+    } else {
+      await signInWithEmailAndPassword(auth, email, pass);
+    }
+  } catch(e) {
+    alert("صار خطأ: " + e.message);
+  }
 };
 
 function loadMemory() { return JSON.parse(localStorage.getItem("memory_" + user.uid) || "[]"); }
@@ -279,9 +311,10 @@ onAuthStateChanged(auth, u => {
   $("leftBtns").style.display = u ? "inline" : "none";
   $("archiveBtn").style.display = u ? "block" : "none";
   if (u) {
-    $("pname").textContent = u.displayName;
+    $("pname").textContent = u.displayName || "صديقي";
     $("pemail").textContent = u.email;
     $("photo").src = u.photoURL || "";
+    $("photo").style.display = u.photoURL ? "inline" : "none";
     if (!$("chat").children.length) startChat();
     if (!localStorage.getItem("geminiKey")) {
       let k = prompt("الصق مفتاح Gemini تبعك، بينحفظ بموبايلك بس:");
@@ -292,7 +325,7 @@ onAuthStateChanged(auth, u => {
 
 function startChat() {
   history = []; chatId = Date.now(); chatTitle = ""; $("chat").innerHTML = "";
-  add("مرحباً " + user.displayName.split(" ")[0] + "، كيف يمكنني مساعدتك؟", "bot");
+  add("مرحباً " + (user.displayName ? user.displayName.split(" ")[0] : "صديقي") + "، كيف يمكنني مساعدتك؟", "bot");
 }
 function add(text, cls, imgUrl) {
   let d = document.createElement("div");
