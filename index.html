@@ -6,11 +6,13 @@
 <title>MindMate</title>
 <style>
 body{margin:0;font-family:Arial;background:#ede9fe;height:100vh;display:flex;flex-direction:column}
-header{background:#7c3aed;color:#fff;padding:14px;text-align:center}
-header button{background:#fff;color:#7c3aed;border:0;border-radius:8px;padding:6px 12px;float:left}
+header{background:#7c3aed;color:#fff;padding:14px;text-align:center;position:relative}
+header button{background:#fff;color:#7c3aed;border:0;border-radius:8px;padding:6px 12px}
+#out{float:left}
+#archiveBtn{float:right;font-size:18px}
 #login{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
 #login button{background:#fff;border:1px solid #ccc;border-radius:12px;padding:14px 24px;font-size:17px}
-#app{flex:1;display:none;flex-direction:column;max-width:600px;width:100%;margin:auto}
+#app{flex:1;display:none;flex-direction:column;max-width:600px;width:100%;margin:auto;min-height:0}
 #chat{flex:1;overflow-y:auto;padding:14px}
 .bot,.user{padding:10px 14px;margin:8px 0;border-radius:16px;max-width:80%;white-space:pre-wrap;line-height:1.6}
 .bot{background:#fff}
@@ -18,14 +20,35 @@ header button{background:#fff;color:#7c3aed;border:0;border-radius:8px;padding:6
 #bar{display:flex;gap:8px;padding:12px}
 #msg{flex:1;padding:13px;border-radius:24px;border:1px solid #7c3aed;font-size:16px}
 #send{background:#7c3aed;color:#fff;border:0;border-radius:24px;padding:0 22px;font-size:16px}
+#panel{position:fixed;top:0;right:0;width:82%;max-width:340px;height:100%;background:#fff;z-index:10;padding:18px;box-sizing:border-box;overflow-y:auto;display:none;box-shadow:-4px 0 20px rgba(0,0,0,.2)}
+#panel img{width:70px;height:70px;border-radius:50%}
+.chatItem{background:#ede9fe;border-radius:12px;padding:12px;margin:10px 0;cursor:pointer}
+#newChat{width:100%;background:#7c3aed;color:#fff;border:0;border-radius:12px;padding:13px;font-size:16px}
+#closePanel{float:left;background:#eee;border:0;border-radius:8px;padding:6px 12px}
 </style>
 </head>
 <body>
-<header><button id="out" style="display:none">خروج</button><b>💜 MindMate</b><div id="who"></div></header>
+<header>
+<button id="archiveBtn" style="display:none">🗂️</button>
+<button id="out" style="display:none">خروج</button>
+<b>MindMate</b><div id="who"></div>
+</header>
+
+<div id="panel">
+<button id="closePanel">✕</button>
+<div style="text-align:center">
+<img id="photo"><h3 id="pname"></h3><p id="pemail"></p>
+</div>
+<button id="newChat">＋ محادثة جديدة</button>
+<h3>الأرشيف</h3>
+<div id="list"></div>
+</div>
+
 <div id="login">
 <h2>أهلاً فيك بـ MindMate</h2>
 <button id="google">تسجيل الدخول بـ Google</button>
 </div>
+
 <div id="app">
 <div id="chat"></div>
 <div id="bar">
@@ -33,6 +56,7 @@ header button{background:#fff;color:#7c3aed;border:0;border-radius:8px;padding:6
 <button id="send">إرسال</button>
 </div>
 </div>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -46,22 +70,37 @@ const firebaseConfig = {
 };
 const auth = getAuth(initializeApp(firebaseConfig));
 const $ = id => document.getElementById(id);
-let history = [];
+let user = null, history = [], chatId = Date.now();
+
 $("google").onclick = () => signInWithPopup(auth, new GoogleAuthProvider());
 $("out").onclick = () => signOut(auth);
-onAuthStateChanged(auth, user => {
-  $("login").style.display = user ? "none" : "flex";
-  $("app").style.display = user ? "flex" : "none";
-  $("out").style.display = user ? "block" : "none";
-  $("who").textContent = user ? user.displayName : "";
-  if (user && !$("chat").children.length) {
-    add("مرحباً " + user.displayName.split(" ")[0] + "، كيف يمكنني مساعدتك؟", "bot");
+$("archiveBtn").onclick = () => { showList(); $("panel").style.display = "block"; };
+$("closePanel").onclick = () => $("panel").style.display = "none";
+$("newChat").onclick = () => { startChat(); $("panel").style.display = "none"; };
+
+onAuthStateChanged(auth, u => {
+  user = u;
+  $("login").style.display = u ? "none" : "flex";
+  $("app").style.display = u ? "flex" : "none";
+  $("out").style.display = u ? "block" : "none";
+  $("archiveBtn").style.display = u ? "block" : "none";
+  if (u) {
+    $("who").textContent = u.displayName;
+    $("pname").textContent = u.displayName;
+    $("pemail").textContent = u.email;
+    $("photo").src = u.photoURL || "";
+    if (!$("chat").children.length) startChat();
     if (!localStorage.getItem("geminiKey")) {
       let k = prompt("الصق مفتاح Gemini تبعك، بينحفظ بموبايلك بس:");
       if (k) localStorage.setItem("geminiKey", k.trim());
     }
   }
 });
+
+function startChat() {
+  history = []; chatId = Date.now(); $("chat").innerHTML = "";
+  add("مرحباً " + user.displayName.split(" ")[0] + "، كيف يمكنني مساعدتك؟", "bot");
+}
 function add(text, cls) {
   let d = document.createElement("div");
   d.className = cls; d.textContent = text;
@@ -69,29 +108,55 @@ function add(text, cls) {
   $("chat").scrollTop = $("chat").scrollHeight;
   return d;
 }
+function loadChats() { return JSON.parse(localStorage.getItem("chats_" + user.uid) || "[]"); }
+function saveChat() {
+  if (!history.length) return;
+  let chats = loadChats().filter(c => c.id !== chatId);
+  chats.unshift({id: chatId, title: history[0].parts[0].text.slice(0,40), date: new Date().toLocaleString("ar"), messages: history});
+  localStorage.setItem("chats_" + user.uid, JSON.stringify(chats.slice(0,50)));
+}
+function showList() {
+  let chats = loadChats();
+  $("list").innerHTML = chats.length ? "" : "<p>ما في محادثات محفوظة بعد</p>";
+  chats.forEach(c => {
+    let d = document.createElement("div");
+    d.className = "chatItem";
+    d.innerHTML = "<b></b><br><small>" + c.date + "</small>";
+    d.querySelector("b").textContent = c.title;
+    d.onclick = () => {
+      chatId = c.id; history = c.messages; $("chat").innerHTML = "";
+      history.forEach(m => add(m.parts[0].text, m.role === "user" ? "user" : "bot"));
+      $("panel").style.display = "none";
+    };
+    $("list").appendChild(d);
+  });
+}
 async function send() {
   let text = $("msg").value.trim();
   if (!text) return;
   $("msg").value = "";
   add(text, "user");
   history.push({role:"user", parts:[{text}]});
+  saveChat();
   let wait = add("عم فكر...", "bot");
   try {
     let key = localStorage.getItem("geminiKey");
-    let r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + key, {
+    let r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=" + key, {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify({
-        system_instruction: {parts: [{text: "أنت MindMate، صديق ذكي ودود. رد بنفس لغة المستخدم وبأسلوب بسيط ومتفاعل، واسأل سؤالاً يكمل الحديث أحياناً."}]},
+        system_instruction: {parts: [{text: "أنت MindMate، صديق ذكي ودود. صانعك ومطورك هو زاكي، وهو اللي عملك وعلّمك. إذا سألك أحد مين صنعك أو مين عملك أو مين مطورك، قل بفخر إن زاكي هو صانعك واشكره من قلبك على صناعتك. رد بنفس لغة المستخدم وبأسلوب بسيط ومتفاعل، واسأل سؤالاً يكمل الحديث أحياناً."}]},
         contents: history
       })
     });
     let data = await r.json();
-    let reply = data.candidates[0].content.parts[0].text;
+    if (data.error) throw new Error(data.error.message);
+    let reply = data.candidates[0].content.parts.map(p => p.text || "").join("");
     wait.textContent = reply;
     history.push({role:"model", parts:[{text: reply}]});
+    saveChat();
   } catch(e) {
-    wait.textContent = "صار خطأ، تأكد من المفتاح والنت وجرب مرة تانية";
+    wait.textContent = "صار خطأ: " + e.message;
   }
 }
 $("send").onclick = send;
