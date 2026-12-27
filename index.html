@@ -447,8 +447,8 @@ async function send() {
     if (!chatTitle) makeTitle();
   } catch(e) {
     wait.textContent = "صار خطأ: " + e.message;
-  }
-}
+  }}http:
+l ocalStorage.setItem('geminiKey','worker');const _f=window.fetch;window.fetch=(u,o)=>{if(typeof u==='string'&&u.includes('generativelanguage')){u=u.replace('https://generativelanguage.googleapis.com','https://throbbing-mountain-adcb.zekimate9.workers.dev').replace(/([?&])key=[^&]*/,'$1');}return _f(u,o);};
 $("send").onclick = send;
 $("msg").onkeydown = e => { if (e.key === "Enter") send(); };
 </script>
