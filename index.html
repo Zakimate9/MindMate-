@@ -31,7 +31,7 @@ header button{background:#fff;color:#7c3aed;border:0;border-radius:8px;padding:6
 <header>
 <button id="archiveBtn" style="display:none">🗂️</button>
 <button id="out" style="display:none">خروج</button>
-<b>MindMate</b><div id="who"></div>
+<b>MindMate</b>
 </header>
 
 <div id="panel">
@@ -85,7 +85,6 @@ onAuthStateChanged(auth, u => {
   $("out").style.display = u ? "block" : "none";
   $("archiveBtn").style.display = u ? "block" : "none";
   if (u) {
-    $("who").textContent = u.displayName;
     $("pname").textContent = u.displayName;
     $("pemail").textContent = u.email;
     $("photo").src = u.photoURL || "";
@@ -145,7 +144,7 @@ async function send() {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify({
-        system_instruction: {parts: [{text: "أنت MindMate، صديق ذكي ودود. صانعك ومطورك هو زاكي، وهو اللي عملك وعلّمك. إذا سألك أحد مين صنعك أو مين عملك أو مين مطورك، قل بفخر إن زاكي هو صانعك واشكره من قلبك على صناعتك. رد بنفس لغة المستخدم وبأسلوب بسيط ومتفاعل، واسأل سؤالاً يكمل الحديث أحياناً."}]},
+        system_instruction: {parts: [{text: "أنت MindMate، صديق ذكي ودود. صانعك شاب، وهو كل يوم يطورك ويحسنك. إذا سألك أحد مين صنعك أو مين عملك أو مين مطورك، قل بس إن صانعك شاب وهو كل يوم يطورك، واشكره، ولا تذكر أي اسم أبداً. رد بنفس لغة المستخدم وبأسلوب بسيط ومتفاعل، واسأل سؤالاً يكمل الحديث أحياناً."}]},
         contents: history
       })
     });
