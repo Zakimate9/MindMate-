@@ -8,7 +8,8 @@
 body{margin:0;font-family:Arial;background:#dbeafe;height:100vh;display:flex;flex-direction:column}
 body.dark{background:#0f172a;color:#fff}
 header{background:#2563eb;color:#fff;padding:14px;text-align:center;position:relative}
-header button{background:#fff;color:#2563eb;border:0;border-radius:8px;padding:6px 10px;margin:0 2px}
+header button{background:#fff;color:#2563eb;border:0;border-radius:8px;padding:6px 10px;margin:0 2px;vertical-align:middle}
+header button svg{width:18px;height:18px;fill:#2563eb;display:block}
 #leftBtns{float:left}
 #archiveBtn{float:right;font-size:18px}
 #login{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
@@ -27,7 +28,8 @@ body.dark .bot{background:#1e293b;color:#fff}
 #msg{flex:1;padding:13px;border-radius:24px;border:1px solid #2563eb;font-size:16px;min-width:0}
 body.dark #msg{background:#1e293b;color:#fff}
 #send{background:#2563eb;color:#fff;border:0;border-radius:24px;padding:13px 18px;font-size:16px}
-.round{background:#2563eb;color:#fff;border:0;border-radius:50%;width:48px;height:48px;font-size:22px;flex-shrink:0}
+.round{background:#2563eb;color:#fff;border:0;border-radius:50%;width:48px;height:48px;font-size:22px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.round svg{width:24px;height:24px;fill:#fff}
 .round.rec{background:#dc2626}
 #panel{position:fixed;top:0;right:0;width:82%;max-width:340px;height:100%;background:#eff6ff;z-index:10;padding:18px;box-sizing:border-box;overflow-y:auto;display:none;box-shadow:-4px 0 20px rgba(0,0,0,.2)}
 body.dark #panel{background:#1e293b;color:#fff}
@@ -41,6 +43,14 @@ body.dark .chatItem{background:#334155}
 #menu button:active{background:#2563eb}
 #menu .danger{color:#ff6b6b}
 #shade{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20;display:none}
+#voiceScreen{position:fixed;inset:0;background:#0f172a;color:#fff;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;text-align:center}
+#orb{width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#93c5fd,#2563eb 70%);transition:transform .3s}
+#orb.listening{animation:pulse 1.2s infinite}
+#orb.speaking{animation:pulse .6s infinite}
+@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.12)}100%{transform:scale(1)}}
+#voiceStatus{font-size:20px;min-height:28px}
+#voiceText{font-size:16px;color:#bfdbfe;max-width:500px;line-height:1.7;max-height:30vh;overflow-y:auto}
+#closeVoice{background:#dc2626;color:#fff;border:0;border-radius:50%;width:64px;height:64px;font-size:26px}
 </style>
 </head>
 <body>
@@ -48,11 +58,18 @@ body.dark .chatItem{background:#334155}
 <button id="archiveBtn" style="display:none">🗂️</button>
 <span id="leftBtns" style="display:none">
 <button id="darkBtn">🌙</button>
-<button id="voiceBtn">🔇</button>
+<button id="voiceBtn" title="محادثة صوتية"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3zm-3.5 8.5v1A1.5 1.5 0 0 1 7 14a1.5 1.5 0 0 1-1.5-1.5v-1A1.5 1.5 0 0 1 7 10a1.5 1.5 0 0 1 1.5 1.5zm4 0v1A1.5 1.5 0 0 1 11 14a1.5 1.5 0 0 1-1.5-1.5v-1A1.5 1.5 0 0 1 11 10a1.5 1.5 0 0 1 1.5 1.5zm4 0v1A1.5 1.5 0 0 1 15 14a1.5 1.5 0 0 1-1.5-1.5v-1A1.5 1.5 0 0 1 15 10a1.5 1.5 0 0 1 1.5 1.5z"/></svg></button>
 <button id="out">خروج</button>
 </span>
 <b>MindMate</b>
 </header>
+
+<div id="voiceScreen">
+<div id="orb"></div>
+<div id="voiceStatus">عم بسمعك... احكي</div>
+<div id="voiceText"></div>
+<button id="closeVoice">✕</button>
+</div>
 
 <div id="panel">
 <button id="closePanel">✕</button>
@@ -83,7 +100,7 @@ body.dark .chatItem{background:#334155}
 <button id="attach" class="round">＋</button>
 <input type="file" id="file" accept="image/*" style="display:none">
 <input id="msg" placeholder="اكتب هون...">
-<button id="mic" class="round">🎤</button>
+<button id="mic" class="round"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>
 <button id="send">إرسال</button>
 </div>
 </div>
@@ -102,42 +119,76 @@ const firebaseConfig = {
 const auth = getAuth(initializeApp(firebaseConfig));
 const $ = id => document.getElementById(id);
 let user = null, history = [], chatId = Date.now(), chatTitle = "", menuChat = null, pendingImage = null;
-let voiceOn = localStorage.getItem("voiceOn") === "1";
+let voiceMode = false, recognizer = null;
 
 if (localStorage.getItem("dark") === "1") document.body.classList.add("dark");
 $("darkBtn").textContent = document.body.classList.contains("dark") ? "☀️" : "🌙";
-$("voiceBtn").textContent = voiceOn ? "🔊" : "🔇";
 $("darkBtn").onclick = () => {
   document.body.classList.toggle("dark");
   let d = document.body.classList.contains("dark");
   localStorage.setItem("dark", d ? "1" : "0");
   $("darkBtn").textContent = d ? "☀️" : "🌙";
 };
-$("voiceBtn").onclick = () => {
-  voiceOn = !voiceOn;
-  localStorage.setItem("voiceOn", voiceOn ? "1" : "0");
-  $("voiceBtn").textContent = voiceOn ? "🔊" : "🔇";
-  if (!voiceOn) speechSynthesis.cancel();
-};
-function speak(text) {
-  if (!voiceOn) return;
+
+function speak(text, done) {
   speechSynthesis.cancel();
   let u = new SpeechSynthesisUtterance(text.replace(/[*#_]/g, ""));
   u.lang = "ar-SA";
+  u.onend = () => { if (done) done(); };
+  u.onerror = () => { if (done) done(); };
   speechSynthesis.speak(u);
 }
-$("mic").onclick = () => {
+function listenOnce(onText) {
   let SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { alert("المايك ما بيشتغل بهالمتصفح، جرّب Chrome"); return; }
+  if (!SR) { alert("المايك ما بيشتغل بهالمتصفح، جرّب Chrome"); return null; }
   let rec = new SR();
   rec.lang = "ar-SA";
+  rec.onresult = e => onText(e.results[0][0].transcript);
+  rec.start();
+  return rec;
+}
+$("mic").onclick = () => {
   $("mic").classList.add("rec");
   $("msg").placeholder = "عم بسمعك... احكي";
-  rec.onresult = e => { $("msg").value = e.results[0][0].transcript; send(); };
-  rec.onend = () => { $("mic").classList.remove("rec"); $("msg").placeholder = "اكتب هون..."; };
-  rec.onerror = () => { $("mic").classList.remove("rec"); $("msg").placeholder = "اكتب هون..."; };
-  rec.start();
+  let rec = listenOnce(t => { $("msg").value = t; send(); });
+  if (rec) {
+    rec.onend = () => { $("mic").classList.remove("rec"); $("msg").placeholder = "اكتب هون..."; };
+    rec.onerror = rec.onend;
+  } else $("mic").classList.remove("rec");
 };
+
+$("voiceBtn").onclick = () => {
+  voiceMode = true;
+  $("voiceScreen").style.display = "flex";
+  voiceListen();
+};
+$("closeVoice").onclick = () => {
+  voiceMode = false;
+  speechSynthesis.cancel();
+  if (recognizer) try { recognizer.stop(); } catch(e) {}
+  $("voiceScreen").style.display = "none";
+};
+function voiceListen() {
+  if (!voiceMode) return;
+  $("orb").className = "listening";
+  $("voiceStatus").textContent = "عم بسمعك... احكي";
+  recognizer = listenOnce(async t => {
+    $("voiceText").textContent = "أنت: " + t;
+    $("orb").className = "";
+    $("voiceStatus").textContent = "عم فكر...";
+    let reply = await sendText(t);
+    if (!voiceMode) return;
+    $("voiceText").textContent = reply || "";
+    $("orb").className = "speaking";
+    $("voiceStatus").textContent = "عم بحكي...";
+    speak(reply || "ما سمعتك منيح", () => voiceListen());
+  });
+  if (recognizer) {
+    recognizer.onerror = () => { if (voiceMode) setTimeout(voiceListen, 800); };
+  } else {
+    $("closeVoice").click();
+  }
+}
 
 $("google").onclick = () => signInWithPopup(auth, new GoogleAuthProvider());
 $("out").onclick = () => signOut(auth);
@@ -272,36 +323,53 @@ async function makeTitle() {
     saveChat();
   } catch(e) {}
 }
+async function askGemini() {
+  let key = localStorage.getItem("geminiKey");
+  let r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + key, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      system_instruction: {parts: [{text: "أنت MindMate، صديق ذكي ودود. صانعك شاب، وهو كل يوم يطورك ويحسنك. إذا سألك أحد مين صنعك أو مين عملك أو مين مطورك، قل بس إن صانعك شاب وهو كل يوم يطورك، واشكره، ولا تذكر أي اسم أبداً. رد بنفس لغة المستخدم وبأسلوب بسيط ومتفاعل، واسأل سؤالاً يكمل الحديث أحياناً."}]},
+      contents: history
+    })
+  });
+  let data = await r.json();
+  if (data.error) throw new Error(data.error.message);
+  return data.candidates[0].content.parts.map(p => p.text || "").join("");
+}
+async function sendText(text) {
+  add(text, "user");
+  history.push({role:"user", parts:[{text}]});
+  saveChat();
+  let wait = add("عم فكر...", "bot");
+  try {
+    let reply = await askGemini();
+    wait.textContent = reply;
+    history.push({role:"model", parts:[{text: reply}]});
+    saveChat();
+    if (!chatTitle) makeTitle();
+    return reply;
+  } catch(e) {
+    wait.textContent = "صار خطأ: " + e.message;
+    return null;
+  }
+}
 async function send() {
   let text = $("msg").value.trim();
   if (!text && !pendingImage) return;
   $("msg").value = "";
+  if (!pendingImage) { sendText(text); return; }
   let img = pendingImage;
   pendingImage = null; $("preview").style.display = "none"; $("file").value = "";
-  add(text, "user", img ? img.url : null);
-  let parts = [];
-  if (img) parts.push({inline_data: {mime_type: img.mime, data: img.data}});
-  parts.push({text: text || "شو هاي الصورة؟ اوصفلي ياها"});
-  history.push({role:"user", parts});
+  add(text, "user", img.url);
+  history.push({role:"user", parts:[{inline_data:{mime_type:img.mime, data:img.data}}, {text: text || "شو هاي الصورة؟ اوصفلي ياها"}]});
   saveChat();
   let wait = add("عم فكر...", "bot");
   try {
-    let key = localStorage.getItem("geminiKey");
-    let r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + key, {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({
-        system_instruction: {parts: [{text: "أنت MindMate، صديق ذكي ودود. صانعك شاب، وهو كل يوم يطورك ويحسنك. إذا سألك أحد مين صنعك أو مين عملك أو مين مطورك، قل بس إن صانعك شاب وهو كل يوم يطورك، واشكره، ولا تذكر أي اسم أبداً. رد بنفس لغة المستخدم وبأسلوب بسيط ومتفاعل، واسأل سؤالاً يكمل الحديث أحياناً."}]},
-        contents: history
-      })
-    });
-    let data = await r.json();
-    if (data.error) throw new Error(data.error.message);
-    let reply = data.candidates[0].content.parts.map(p => p.text || "").join("");
+    let reply = await askGemini();
     wait.textContent = reply;
     history.push({role:"model", parts:[{text: reply}]});
     saveChat();
-    speak(reply);
     if (!chatTitle) makeTitle();
   } catch(e) {
     wait.textContent = "صار خطأ: " + e.message;
