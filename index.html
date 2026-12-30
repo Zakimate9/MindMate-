@@ -504,7 +504,7 @@ async function sendText(text){
     let reply="🎉🤫 الصعلوك وصل! احتفال سري بلش 🎊💙";
     let rIdx=history.length;history.push({role:"model",parts:[{text:reply}]});add(reply,"bot",null,rIdx);saveChat();return reply;
   }
-  let wait=add("☁️ عم فكّر...","bot thinking");
+  let wait=add("☁️...","bot thinking");
   return getReply(wait);
 }
 async function send(){
