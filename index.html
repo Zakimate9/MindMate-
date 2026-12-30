@@ -5,55 +5,60 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MindMate</title>
 <style>
-body{margin:0;font-family:Arial;background:#dbeafe;height:100vh;display:flex;flex-direction:column}
-body.dark{background:#0f172a;color:#fff}
-header{background:#2563eb;color:#fff;padding:14px;text-align:center;position:relative}
-header button{background:#fff;color:#2563eb;border:0;border-radius:8px;padding:6px 10px;margin:0 2px;vertical-align:middle}
-header button svg{width:18px;height:18px;fill:#2563eb;display:block}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#bfdbfe;color:#172554;height:100vh;display:flex;flex-direction:column}
+body.dark{background:#172554;color:#eff6ff}
+header{background:#1d4ed8;color:#fff;padding:12px;text-align:center;position:relative}
+header button{background:#dbeafe;color:#1d4ed8;border:0;border-radius:8px;padding:6px 10px;margin:0 2px;vertical-align:middle}
+header button svg{width:18px;height:18px;fill:#1d4ed8;display:block}
 #leftBtns{float:left}
 #archiveBtn{float:right;font-size:18px}
-#login{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
-#login button{background:#fff;border:1px solid #2563eb;color:#2563eb;border-radius:12px;padding:14px 24px;font-size:17px;width:100%;max-width:320px}
-#login input{width:100%;max-width:320px;padding:14px;border-radius:12px;border:1px solid #2563eb;font-size:16px;box-sizing:border-box}
-#login .main{background:#2563eb;color:#fff}
-#login p{margin:0;color:#2563eb;cursor:pointer}
-body.dark #login p{color:#93c5fd}
-#app{flex:1;display:none;flex-direction:column;max-width:600px;width:100%;margin:auto;min-height:0}
+#login{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;background:#93c5fd}
+body.dark #login{background:#1e3a8a}
+#login input{width:100%;max-width:320px;padding:14px;border-radius:12px;border:2px solid #2563eb;background:#eff6ff;color:#172554;font-size:16px}
+#login button{width:100%;max-width:320px;padding:14px;border:0;border-radius:12px;background:#1d4ed8;color:#fff;font-size:17px}
+#app{flex:1;display:none;flex-direction:column;max-width:600px;width:100%;margin:auto;min-height:0;background:#dbeafe}
+body.dark #app{background:#1e3a8a}
 #chat{flex:1;overflow-y:auto;padding:14px}
-.bot,.user{padding:10px 14px;margin:8px 0;border-radius:16px;max-width:80%;line-height:1.7;unicode-bidi:plaintext;text-align:start;word-wrap:break-word;white-space:pre-wrap}
-.bot{background:#fff;color:#000}
-body.dark .bot{background:#1e293b;color:#fff}
-.user{background:#2563eb;color:#fff;margin-right:auto}
+.bot,.user{position:relative;padding:10px 14px;margin:8px 0;border-radius:16px;max-width:82%;line-height:1.7;unicode-bidi:plaintext;text-align:start;word-wrap:break-word;white-space:pre-wrap}
+.bot{background:#eff6ff;color:#172554;border:1px solid #93c5fd}
+body.dark .bot{background:#2563eb;color:#fff}
+.user{background:#1d4ed8;color:#fff;margin-right:auto}
 .user img,.bot img{max-width:100%;border-radius:12px;display:block;margin-bottom:6px}
-#preview{display:none;padding:8px 12px}
+.delMsg{position:absolute;top:-7px;left:-7px;width:20px;height:20px;border:0;border-radius:50%;background:#dc2626;color:#fff;font-size:12px;line-height:20px;padding:0;cursor:pointer}
+.thinking{background:#93c5fd!important;color:#172554!important;font-weight:bold}
+.thinking:after{content:"";animation:dots 1s infinite}
+@keyframes dots{0%{content:""}33%{content:"."}66%{content:".."}100%{content:"..."}}
+#preview{display:none;padding:8px 12px;background:#bfdbfe}
 #preview img{width:70px;height:70px;object-fit:cover;border-radius:12px;vertical-align:middle}
-#removeImg{background:#2563eb;color:#fff;border:0;border-radius:50%;width:28px;height:28px;font-size:15px}
-#bar{display:flex;gap:8px;padding:12px;align-items:flex-end}
-#msg{flex:1;padding:13px;border-radius:24px;border:1px solid #2563eb;font-size:16px;min-width:0;font-family:Arial;line-height:1.5;resize:none;max-height:130px;overflow-y:auto;box-sizing:border-box;unicode-bidi:plaintext}
-body.dark #msg{background:#1e293b;color:#fff}
-#send{background:#2563eb;color:#fff;border:0;border-radius:24px;padding:13px 18px;font-size:16px;flex-shrink:0}
-.round{background:#2563eb;color:#fff;border:0;border-radius:50%;width:48px;height:48px;font-size:22px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+#removeImg{background:#dc2626;color:#fff;border:0;border-radius:50%;width:28px;height:28px}
+#bar{display:flex;gap:8px;padding:12px;align-items:flex-end;background:#93c5fd}
+body.dark #bar{background:#172554}
+#msg{flex:1;padding:13px;border-radius:24px;border:2px solid #2563eb;background:#eff6ff;color:#172554;font-size:16px;min-width:0;font-family:Arial;line-height:1.5;resize:none;max-height:130px;overflow-y:auto;unicode-bidi:plaintext}
+#send,.round{background:#1d4ed8;color:#fff;border:0;border-radius:50%;width:48px;height:48px;font-size:24px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
 .round svg{width:24px;height:24px;fill:#fff}
 .round.rec{background:#dc2626}
-#panel{position:fixed;top:0;right:0;width:82%;max-width:340px;height:100%;background:#eff6ff;z-index:10;padding:18px;box-sizing:border-box;overflow-y:auto;display:none;box-shadow:-4px 0 20px rgba(0,0,0,.2)}
-body.dark #panel{background:#1e293b;color:#fff}
-#panel img{width:70px;height:70px;border-radius:50%}
-.chatItem{background:#dbeafe;border-radius:12px;padding:12px;margin:10px 0;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-body.dark .chatItem{background:#334155}
-#newChat{width:100%;background:#2563eb;color:#fff;border:0;border-radius:12px;padding:13px;font-size:16px}
-#closePanel{float:left;background:#dbeafe;color:#2563eb;border:0;border-radius:8px;padding:6px 12px}
-#menu{position:fixed;left:12px;right:12px;bottom:12px;background:#1e3a8a;color:#fff;border-radius:20px;padding:8px;z-index:30;display:none;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+#panel{position:fixed;top:0;right:0;width:85%;max-width:350px;height:100%;background:#bfdbfe;color:#172554;z-index:10;padding:18px;overflow-y:auto;display:none;box-shadow:-4px 0 20px rgba(0,0,0,.25)}
+body.dark #panel{background:#1e3a8a;color:#eff6ff}
+.chatItem,.memItem{background:#dbeafe;border:1px solid #60a5fa;border-radius:12px;padding:12px;margin:10px 0;cursor:pointer;user-select:none;-webkit-user-select:none}
+body.dark .chatItem,body.dark .memItem{background:#2563eb}
+.memItem{cursor:default;display:flex;justify-content:space-between;gap:8px}
+.memItem button{background:#dc2626;color:#fff;border:0;border-radius:50%;width:24px;height:24px;flex-shrink:0}
+#newChat{width:100%;background:#1d4ed8;color:#fff;border:0;border-radius:12px;padding:13px;font-size:16px}
+#closePanel{float:left;background:#eff6ff;color:#1d4ed8;border:0;border-radius:8px;padding:6px 12px}
+.modeBtn{background:#eff6ff;color:#1d4ed8;border:2px solid #2563eb;border-radius:20px;padding:8px 12px;margin:3px}
+.modeBtn.active{background:#1d4ed8;color:#fff}
+#menu{position:fixed;left:12px;right:12px;bottom:12px;background:#1e3a8a;color:#fff;border-radius:20px;padding:8px;z-index:30;display:none}
 #menu button{display:block;width:100%;background:none;border:0;color:#fff;text-align:right;font-size:17px;padding:15px;border-radius:14px}
-#menu button:active{background:#2563eb}
-#menu .danger{color:#ff6b6b}
-#shade{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20;display:none}
-#voiceScreen{position:fixed;inset:0;background:#0f172a;color:#fff;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;text-align:center}
-#orb{width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#93c5fd,#2563eb 70%);transition:transform .3s}
+#menu .danger{color:#fca5a5}
+#shade{position:fixed;inset:0;background:rgba(23,37,84,.45);z-index:20;display:none}
+#voiceScreen{position:fixed;inset:0;background:#172554;color:#fff;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;text-align:center}
+#orb{width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#bfdbfe,#2563eb 70%)}
 #orb.listening{animation:pulse 1.2s infinite}
 #orb.speaking{animation:pulse .6s infinite}
-@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.12)}100%{transform:scale(1)}}
-#voiceStatus{font-size:20px;min-height:28px}
-#voiceText{font-size:16px;color:#bfdbfe;max-width:500px;line-height:1.7;max-height:30vh;overflow-y:auto;unicode-bidi:plaintext}
+@keyframes pulse{50%{transform:scale(1.12)}}
+#voiceStatus{font-size:20px}
+#voiceText{color:#bfdbfe;max-width:500px;line-height:1.7}
 #closeVoice{background:#dc2626;color:#fff;border:0;border-radius:50%;width:64px;height:64px;font-size:26px}
 </style>
 </head>
@@ -62,26 +67,28 @@ body.dark .chatItem{background:#334155}
 <button id="archiveBtn" style="display:none">🗂️</button>
 <span id="leftBtns" style="display:none">
 <button id="darkBtn">🌙</button>
-<button id="voiceBtn" title="محادثة صوتية"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3zm-3.5 8.5v1A1.5 1.5 0 0 1 7 14a1.5 1.5 0 0 1-1.5-1.5v-1A1.5 1.5 0 0 1 7 10a1.5 1.5 0 0 1 1.5 1.5zm4 0v1A1.5 1.5 0 0 1 11 14a1.5 1.5 0 0 1-1.5-1.5v-1A1.5 1.5 0 0 1 11 10a1.5 1.5 0 0 1 1.5 1.5zm4 0v1A1.5 1.5 0 0 1 15 14a1.5 1.5 0 0 1-1.5-1.5v-1A1.5 1.5 0 0 1 15 10a1.5 1.5 0 0 1 1.5 1.5z"/></svg></button>
+<button id="voiceBtn"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3zm-3.5 8.5v1A1.5 1.5 0 0 1 7 14a1.5 1.5 0 0 1-1.5-1.5v-1A1.5 1.5 0 0 1 7 10a1.5 1.5 0 0 1 1.5 1.5zm4 0v1A1.5 1.5 0 0 1 11 14a1.5 1.5 0 0 1-1.5-1.5v-1A1.5 1.5 0 0 1 11 10a1.5 1.5 0 0 1 1.5 1.5zm4 0v1A1.5 1.5 0 0 1 15 14a1.5 1.5 0 0 1-1.5-1.5v-1A1.5 1.5 0 0 1 15 10a1.5 1.5 0 0 1 1.5 1.5z"/></svg></button>
 <button id="out">خروج</button>
 </span>
 <b>MindMate</b>
 </header>
 
-<div id="voiceScreen">
-<div id="orb"></div>
-<div id="voiceStatus">عم بسمعك... احكي</div>
-<div id="voiceText"></div>
-<button id="closeVoice">✕</button>
-</div>
+<div id="voiceScreen"><div id="orb"></div><div id="voiceStatus">عم بسمعك... احكي</div><div id="voiceText"></div><button id="closeVoice">✕</button></div>
 
 <div id="panel">
 <button id="closePanel">✕</button>
-<div style="text-align:center">
-<img id="photo"><h3 id="pname"></h3><p id="pemail"></p>
-</div>
+<div style="text-align:center"><h3 id="pname"></h3><p id="pphone"></p></div>
 <button id="newChat">＋ محادثة جديدة</button>
+<h3>الوضع</h3>
+<div>
+<button class="modeBtn" data-mode="friend">💙 صديق</button>
+<button class="modeBtn" data-mode="study">📚 مذاكرة</button>
+<button class="modeBtn" data-mode="ideas">💡 أفكار</button>
+</div>
+<h3>صندوق الذاكرة 🧠</h3>
+<div id="memoryList"></div>
 <h3>الأرشيف</h3>
+<div class="chatItem" id="oldVersion"><b>النسخة القديمة من MindMate</b><br><small>مكانها محفوظ هون</small></div>
 <div id="list"></div>
 </div>
 
@@ -89,365 +96,264 @@ body.dark .chatItem{background:#334155}
 <div id="menu">
 <button id="mPin">📌 تثبيت</button>
 <button id="mRename">✏️ إعادة تسمية</button>
-<button id="mDelete" class="danger">🗑️ حذف</button>
+<button id="mDelete" class="danger">🗑️ حذف المحادثة</button>
 </div>
 
 <div id="login">
-<h2>أهلاً فيك بـ MindMate</h2>
-<button id="google">تسجيل الدخول بـ Google</button>
-<input id="name" placeholder="اسمك" style="display:none">
-<input id="email" type="email" placeholder="الإيميل">
-<input id="password" type="password" placeholder="كلمة السر">
-<button id="emailBtn" class="main">دخول بالإيميل</button>
-<p id="toggleAuth">ما عندك حساب؟ إنشاء حساب جديد</p>
+<h2>MindMate 💙</h2>
+<input id="name" placeholder="اسمك">
+<input id="phone" type="tel" inputmode="tel" placeholder="رقم الموبايل">
+<button id="loginBtn">دخول</button>
+<small>بلا إيميل وبلا كلمة سر، الرقم هو حسابك</small>
 </div>
 
 <div id="app">
 <div id="chat"></div>
 <div id="preview"><img id="previewImg"> <button id="removeImg">✕</button></div>
 <div id="bar" dir="rtl">
-<button id="send">إرسال</button>
-<textarea id="msg" rows="1" placeholder="اكتب هون..."></textarea>
-<button id="mic" class="round"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>
 <button id="attach" class="round">＋</button>
+<button id="mic" class="round"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>
+<textarea id="msg" rows="1" placeholder="Ask MindMate"></textarea>
+<button id="send">↑</button>
 <input type="file" id="file" accept="image/*" style="display:none">
 </div>
 </div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-const firebaseConfig = {
-  apiKey: "AIzaSyAeGEgmVROw-FmbNNYFyk8w8wTZpu6DnfU",
-  authDomain: "mindmate-cb0ad.firebaseapp.com",
-  projectId: "mindmate-cb0ad",
-  storageBucket: "mindmate-cb0ad.firebasestorage.app",
-  messagingSenderId: "820775493565",
-  appId: "1:820775493565:web:d86ca738e9a198241efcd4"
-};
-const WORKER_URL = "https://throbbing-mountain-adcb.zekimate9.workers.dev";
-const auth = getAuth(initializeApp(firebaseConfig));
-const $ = id => document.getElementById(id);
-let user = null, history = [], chatId = Date.now(), chatTitle = "", menuChat = null, pendingImage = null;
-let voiceMode = false, recognizer = null, registerMode = false;
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig={apiKey:"AIzaSyAeGEgmVROw-FmbNNYFyk8w8wTZpu6DnfU",authDomain:"mindmate-cb0ad.firebaseapp.com",projectId:"mindmate-cb0ad",storageBucket:"mindmate-cb0ad.firebasestorage.app",messagingSenderId:"820775493565",appId:"1:820775493565:web:d86ca738e9a198241efcd4"};
+const WORKER_URL="https://throbbing-mountain-adcb.zekimate9.workers.dev";
+const db=getFirestore(initializeApp(firebaseConfig));
+const $=id=>document.getElementById(id);
+let user=null,history=[],chatId=Date.now(),chatTitle="",menuChat=null,pendingImage=null;
+let voiceMode=false,recognizer=null,mode=localStorage.getItem("mode")||"friend",syncTimer=null;
 speechSynthesis.getVoices();
 
-function format(text) {
-  return text
-    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-    .replace(/\*\*([\s\S]+?)\*\*/g, "<b>$1</b>")
-    .replace(/\*([^*\n]+?)\*/g, "<i>$1</i>")
-    .replace(/^#{1,3}\s*(.+)$/gm, "<b>$1</b>")
-    .replace(/\n/g, "<br>");
-}
-async function askWorker(body) {
-  let r = await fetch(WORKER_URL, {
-    method: "POST",
-    headers: {"Content-Type": "application/json"},
-    body: JSON.stringify(body)
-  });
-  let data = await r.json();
-  if (data.error) throw new Error("ما قدرت رد هلأ، جرّب مرة تانية");
-  return data.candidates[0].content.parts.map(p => p.text || "").join("");
-}
-function fixBox() {
-  let box = $("msg");
-  box.style.height = "auto";
-  box.style.height = Math.min(box.scrollHeight, 130) + "px";
-  let first = box.value.trim().charAt(0);
-  let english = /[A-Za-z]/.test(first);
-  box.dir = english ? "ltr" : "rtl";
-  box.style.textAlign = english ? "left" : "right";
-  $("send").textContent = english ? "Send" : "إرسال";
-}
-$("msg").addEventListener("input", fixBox);
+const format=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\*\*([\s\S]+?)\*\*/g,"<b>$1</b>").replace(/\*([^*\n]+?)\*/g,"<i>$1</i>").replace(/^#{1,3}\s*(.+)$/gm,"<b>$1</b>").replace(/\n/g,"<br>");
 
-if (localStorage.getItem("dark") === "1") document.body.classList.add("dark");
-$("darkBtn").textContent = document.body.classList.contains("dark") ? "☀️" : "🌙";
-$("darkBtn").onclick = () => {
-  document.body.classList.toggle("dark");
-  let d = document.body.classList.contains("dark");
-  localStorage.setItem("dark", d ? "1" : "0");
-  $("darkBtn").textContent = d ? "☀️" : "🌙";
-};
+async function askWorker(body){
+  let lastError;
+  for(let i=0;i<3;i++){
+    try{
+      let r=await fetch(WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+      let data=await r.json();
+      if(data.error) throw new Error("worker");
+      return data.candidates[0].content.parts.map(p=>p.text||"").join("");
+    }catch(e){lastError=e;await new Promise(r=>setTimeout(r,700*(i+1)));}
+  }
+  throw lastError;
+}
 
-$("toggleAuth").onclick = () => {
-  registerMode = !registerMode;
-  $("name").style.display = registerMode ? "block" : "none";
-  $("emailBtn").textContent = registerMode ? "إنشاء حساب" : "دخول بالإيميل";
-  $("toggleAuth").textContent = registerMode ? "عندك حساب؟ سجل دخول" : "ما عندك حساب؟ إنشاء حساب جديد";
-};
-$("emailBtn").onclick = async () => {
-  let email = $("email").value.trim(), pass = $("password").value;
-  if (!email || !pass) { alert("حط الإيميل وكلمة السر"); return; }
-  try {
-    if (registerMode) {
-      let cred = await createUserWithEmailAndPassword(auth, email, pass);
-      let name = $("name").value.trim();
-      if (name) await updateProfile(cred.user, {displayName: name});
-      location.reload();
-    } else {
-      await signInWithEmailAndPassword(auth, email, pass);
+function fixBox(){
+  let box=$("msg");box.style.height="auto";box.style.height=Math.min(box.scrollHeight,130)+"px";
+  let english=/[A-Za-z]/.test(box.value.trim().charAt(0));
+  box.dir=english?"ltr":"rtl";box.style.textAlign=english?"left":"right";
+}
+$("msg").addEventListener("input",fixBox);
+
+if(localStorage.getItem("dark")==="1")document.body.classList.add("dark");
+$("darkBtn").textContent=document.body.classList.contains("dark")?"☀️":"🌙";
+$("darkBtn").onclick=()=>{document.body.classList.toggle("dark");let d=document.body.classList.contains("dark");localStorage.setItem("dark",d?"1":"0");$("darkBtn").textContent=d?"☀️":"🌙";};
+
+function loadMemory(){return JSON.parse(localStorage.getItem("memory_"+user.uid)||"[]");}
+function loadChats(){return JSON.parse(localStorage.getItem("chats_"+user.uid)||"[]");}
+function storeChats(chats){localStorage.setItem("chats_"+user.uid,JSON.stringify(chats));syncCloud();}
+function syncCloud(){
+  if(!user)return;clearTimeout(syncTimer);
+  syncTimer=setTimeout(()=>setDoc(doc(db,"mindmateUsers",user.uid),{name:user.displayName,chats:loadChats(),memory:loadMemory(),mode,updated:Date.now()},{merge:true}).catch(()=>{}),500);
+}
+async function loadCloud(){
+  try{
+    let snap=await getDoc(doc(db,"mindmateUsers",user.uid));
+    if(snap.exists()){
+      let d=snap.data();
+      if(d.chats)localStorage.setItem("chats_"+user.uid,JSON.stringify(d.chats));
+      if(d.memory)localStorage.setItem("memory_"+user.uid,JSON.stringify(d.memory));
+      if(d.mode){mode=d.mode;localStorage.setItem("mode",mode);}
     }
-  } catch(e) {
-    alert("صار خطأ، تأكد من الإيميل وكلمة السر وجرّب مرة تانية");
-  }
-};
-
-function loadMemory() { return JSON.parse(localStorage.getItem("memory_" + user.uid) || "[]"); }
-async function rememberFacts(userText) {
-  try {
-    let out = (await askWorker({contents: [{role:"user", parts:[{text:"من رسالة المستخدم التالية، استخرج فقط المعلومات الشخصية الثابتة عنه (اسمه، عمره، بلده، شغله، هدفه، هواياته، أشياء يحبها أو يكرهها). اكتب كل معلومة بجملة قصيرة بسطر لوحدها. إذا ما في معلومة شخصية، اكتب: لا شيء\n\nالرسالة: " + userText}]}]})).trim();
-    if (!out || out.includes("لا شيء")) return;
-    let mem = loadMemory();
-    out.split("\n").forEach(line => {
-      line = line.replace(/^[-•\d.\s]+/, "").trim();
-      if (line && !mem.includes(line)) mem.push(line);
-    });
-    localStorage.setItem("memory_" + user.uid, JSON.stringify(mem.slice(-30)));
-  } catch(e) {}
+  }catch(e){}
+  updateModes();showMemory();
 }
-
-function speak(text, done) {
-  speechSynthesis.cancel();
-  let u = new SpeechSynthesisUtterance(text.replace(/[*#_]/g, ""));
-  let voices = speechSynthesis.getVoices();
-  let ar = voices.find(v => v.lang.startsWith("ar"));
-  if (ar) { u.voice = ar; u.lang = ar.lang; } else u.lang = "ar-SA";
-  u.rate = 1;
-  u.onend = () => { if (done) done(); };
-  u.onerror = () => { if (done) done(); };
-  speechSynthesis.speak(u);
-  speechSynthesis.resume();
+async function rememberFacts(userText){
+  try{
+    let out=(await askWorker({contents:[{role:"user",parts:[{text:"من رسالة المستخدم التالية، استخرج فقط المعلومات الشخصية الثابتة عنه. اكتب كل معلومة بجملة قصيرة بسطر لوحدها. إذا ما في معلومة شخصية، اكتب: لا شيء\n\nالرسالة: "+userText}]}]})).trim();
+    if(!out||out.includes("لا شيء"))return;
+    let mem=loadMemory();
+    out.split("\n").forEach(line=>{line=line.replace(/^[-•\d.\s]+/,"").trim();if(line&&!mem.includes(line))mem.push(line);});
+    localStorage.setItem("memory_"+user.uid,JSON.stringify(mem.slice(-30)));showMemory();syncCloud();
+  }catch(e){}
 }
-function listenOnce(onText) {
-  let SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { alert("المايك ما بيشتغل بهالمتصفح، جرّب Chrome"); return null; }
-  let rec = new SR();
-  rec.lang = "ar-SA";
-  rec.onresult = e => onText(e.results[0][0].transcript);
-  rec.start();
-  return rec;
-}
-$("mic").onclick = () => {
-  $("mic").classList.add("rec");
-  $("msg").placeholder = "عم بسمعك... احكي";
-  let rec = listenOnce(t => { $("msg").value = t; fixBox(); send(); });
-  if (rec) {
-    rec.onend = () => { $("mic").classList.remove("rec"); $("msg").placeholder = "اكتب هون..."; };
-    rec.onerror = rec.onend;
-  } else $("mic").classList.remove("rec");
-};
-
-$("voiceBtn").onclick = () => {
-  voiceMode = true;
-  $("voiceScreen").style.display = "flex";
-  $("orb").className = "speaking";
-  $("voiceStatus").textContent = "عم بحكي...";
-  speak("أهلاً فيك، عم بسمعك", () => voiceListen());
-};
-$("closeVoice").onclick = () => {
-  voiceMode = false;
-  speechSynthesis.cancel();
-  if (recognizer) try { recognizer.stop(); } catch(e) {}
-  $("voiceScreen").style.display = "none";
-};
-function voiceListen() {
-  if (!voiceMode) return;
-  $("orb").className = "listening";
-  $("voiceStatus").textContent = "عم بسمعك... احكي";
-  recognizer = listenOnce(async t => {
-    $("voiceText").textContent = "أنت: " + t;
-    $("orb").className = "";
-    $("voiceStatus").textContent = "عم فكر...";
-    let reply = await sendText(t);
-    if (!voiceMode) return;
-    $("voiceText").textContent = reply || "";
-    $("orb").className = "speaking";
-    $("voiceStatus").textContent = "عم بحكي...";
-    speak(reply || "ما سمعتك منيح", () => voiceListen());
+function showMemory(){
+  if(!user)return;let mem=loadMemory();
+  $("memoryList").innerHTML=mem.length?"":"<p>لسه ما حفظت شي عنك</p>";
+  mem.forEach((m,i)=>{
+    let d=document.createElement("div");d.className="memItem";
+    let s=document.createElement("span");s.textContent=m;
+    let b=document.createElement("button");b.textContent="✕";
+    b.onclick=()=>{let a=loadMemory();a.splice(i,1);localStorage.setItem("memory_"+user.uid,JSON.stringify(a));showMemory();syncCloud();};
+    d.append(s,b);$("memoryList").appendChild(d);
   });
-  if (recognizer) {
-    recognizer.onerror = () => { if (voiceMode) setTimeout(voiceListen, 800); };
-  } else {
-    $("closeVoice").click();
-  }
+}
+function updateModes(){document.querySelectorAll(".modeBtn").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));}
+document.querySelectorAll(".modeBtn").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;localStorage.setItem("mode",mode);updateModes();syncCloud();});
+
+$("loginBtn").onclick=async()=>{
+  let name=$("name").value.trim(),phone=$("phone").value.replace(/[^\d+]/g,"");
+  if(!name||phone.length<7){alert("حط اسمك ورقم موبايلك");return;}
+  user={uid:phone,displayName:name};
+  localStorage.setItem("mindmateUser",JSON.stringify(user));
+  await enterApp();
+};
+$("out").onclick=()=>{localStorage.removeItem("mindmateUser");location.reload();};
+async function enterApp(){
+  $("login").style.display="none";$("app").style.display="flex";
+  $("leftBtns").style.display="inline";$("archiveBtn").style.display="block";
+  $("pname").textContent=user.displayName;$("pphone").textContent=user.uid;
+  await loadCloud();startChat();
+}
+let savedUser=JSON.parse(localStorage.getItem("mindmateUser")||"null");
+if(savedUser){user=savedUser;enterApp();}
+
+function speak(text,done){
+  speechSynthesis.cancel();
+  let u=new SpeechSynthesisUtterance(text.replace(/[*#_]/g,""));
+  let ar=speechSynthesis.getVoices().find(v=>v.lang.startsWith("ar"));
+  if(ar){u.voice=ar;u.lang=ar.lang;}else u.lang="ar-SA";
+  u.onend=u.onerror=()=>done&&done();speechSynthesis.speak(u);speechSynthesis.resume();
+}
+function listenOnce(onText){
+  let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert("المايك ما بيشتغل بهالمتصفح، جرّب Chrome");return null;}
+  let rec=new SR();rec.lang="ar-SA";rec.onresult=e=>onText(e.results[0][0].transcript);rec.start();return rec;
+}
+$("mic").onclick=()=>{
+  $("mic").classList.add("rec");$("msg").placeholder="عم بسمعك... احكي";
+  let rec=listenOnce(t=>{$("msg").value=t;fixBox();send();});
+  if(rec)rec.onend=rec.onerror=()=>{$("mic").classList.remove("rec");$("msg").placeholder="Ask MindMate";};
+  else $("mic").classList.remove("rec");
+};
+$("voiceBtn").onclick=()=>{voiceMode=true;$("voiceScreen").style.display="flex";$("orb").className="speaking";$("voiceStatus").textContent="عم بحكي...";speak("أهلاً فيك، عم بسمعك",voiceListen);};
+$("closeVoice").onclick=()=>{voiceMode=false;speechSynthesis.cancel();if(recognizer)try{recognizer.stop()}catch(e){}$("voiceScreen").style.display="none";};
+function voiceListen(){
+  if(!voiceMode)return;$("orb").className="listening";$("voiceStatus").textContent="عم بسمعك... احكي";
+  recognizer=listenOnce(async t=>{
+    $("voiceText").textContent="أنت: "+t;$("orb").className="";$("voiceStatus").textContent="عم فكر...";
+    let reply=await sendText(t);if(!voiceMode)return;
+    $("voiceText").textContent=reply||"";$("orb").className="speaking";$("voiceStatus").textContent="عم بحكي...";
+    speak(reply||"ما سمعتك منيح",voiceListen);
+  });
+  if(recognizer)recognizer.onerror=()=>voiceMode&&setTimeout(voiceListen,800);
+  else $("closeVoice").click();
 }
 
-$("google").onclick = () => signInWithPopup(auth, new GoogleAuthProvider());
-$("out").onclick = () => signOut(auth);
-$("archiveBtn").onclick = () => { showList(); $("panel").style.display = "block"; };
-$("closePanel").onclick = () => $("panel").style.display = "none";
-$("newChat").onclick = () => { startChat(); $("panel").style.display = "none"; };
-$("shade").onclick = closeMenu;
-$("attach").onclick = () => $("file").click();
-$("removeImg").onclick = () => { pendingImage = null; $("preview").style.display = "none"; $("file").value = ""; };
-$("file").onchange = () => {
-  let f = $("file").files[0];
-  if (!f) return;
-  let reader = new FileReader();
-  reader.onload = () => {
-    pendingImage = {mime: f.type, data: reader.result.split(",")[1], url: reader.result};
-    $("previewImg").src = reader.result;
-    $("preview").style.display = "block";
-  };
+$("archiveBtn").onclick=()=>{showList();showMemory();$("panel").style.display="block";};
+$("closePanel").onclick=()=>$("panel").style.display="none";
+$("newChat").onclick=()=>{startChat();$("panel").style.display="none";};
+$("oldVersion").onclick=()=>alert("هون رح نحط رابط النسخة القديمة من MindMate");
+$("shade").onclick=closeMenu;
+$("attach").onclick=()=>$("file").click();
+$("removeImg").onclick=()=>{pendingImage=null;$("preview").style.display="none";$("file").value="";};
+$("file").onchange=()=>{
+  let f=$("file").files[0];if(!f)return;
+  let reader=new FileReader();
+  reader.onload=()=>{pendingImage={mime:f.type,data:reader.result.split(",")[1],url:reader.result};$("previewImg").src=reader.result;$("preview").style.display="block";};
   reader.readAsDataURL(f);
 };
 
-function closeMenu() { $("menu").style.display = "none"; $("shade").style.display = "none"; }
-function openMenu(c) {
-  menuChat = c;
-  $("mPin").textContent = c.pinned ? "📌 إلغاء التثبيت" : "📌 تثبيت";
-  $("menu").style.display = "block";
-  $("shade").style.display = "block";
-}
-function storeChats(chats) { localStorage.setItem("chats_" + user.uid, JSON.stringify(chats)); }
-$("mDelete").onclick = () => {
-  closeMenu();
-  if (confirm("تحذف هالمحادثة نهائياً؟")) {
-    storeChats(loadChats().filter(x => x.id !== menuChat.id));
-    showList();
-  }
-};
-$("mRename").onclick = () => {
-  closeMenu();
-  let name = prompt("اسم المحادثة الجديد:", menuChat.title);
-  if (name && name.trim()) {
-    let chats = loadChats();
-    chats.forEach(x => { if (x.id === menuChat.id) x.title = name.trim(); });
-    storeChats(chats);
-    if (chatId === menuChat.id) chatTitle = name.trim();
-    showList();
-  }
-};
-$("mPin").onclick = () => {
-  closeMenu();
-  let chats = loadChats();
-  chats.forEach(x => { if (x.id === menuChat.id) x.pinned = !x.pinned; });
-  storeChats(chats);
-  showList();
-};
+function closeMenu(){$("menu").style.display="none";$("shade").style.display="none";}
+function openMenu(c){menuChat=c;$("mPin").textContent=c.pinned?"📌 إلغاء التثبيت":"📌 تثبيت";$("menu").style.display="block";$("shade").style.display="block";}
+$("mDelete").onclick=()=>{closeMenu();if(confirm("تحذف هالمحادثة نهائياً؟")){storeChats(loadChats().filter(x=>x.id!==menuChat.id));if(chatId===menuChat.id)startChat();showList();}};
+$("mRename").onclick=()=>{closeMenu();let name=prompt("اسم المحادثة الجديد:",menuChat.title);if(name&&name.trim()){let chats=loadChats();chats.forEach(x=>{if(x.id===menuChat.id)x.title=name.trim();});storeChats(chats);if(chatId===menuChat.id)chatTitle=name.trim();showList();}};
+$("mPin").onclick=()=>{closeMenu();let chats=loadChats();chats.forEach(x=>{if(x.id===menuChat.id)x.pinned=!x.pinned;});storeChats(chats);showList();};
 
-onAuthStateChanged(auth, u => {
-  user = u;
-  $("login").style.display = u ? "none" : "flex";
-  $("app").style.display = u ? "flex" : "none";
-  $("leftBtns").style.display = u ? "inline" : "none";
-  $("archiveBtn").style.display = u ? "block" : "none";
-  if (u) {
-    $("pname").textContent = u.displayName || "صديقي";
-    $("pemail").textContent = u.email;
-    $("photo").src = u.photoURL || "";
-    $("photo").style.display = u.photoURL ? "inline" : "none";
-    if (!$("chat").children.length) startChat();
+function startChat(){history=[];chatId=Date.now();chatTitle="";$("chat").innerHTML="";}
+function add(text,cls,imgUrl,idx){
+  let d=document.createElement("div");d.className=cls;
+  if(idx!==undefined){
+    let del=document.createElement("button");del.className="delMsg";del.textContent="✕";del.title="حذف الرسالة";
+    del.onclick=()=>{history.splice(idx,1);renderHistory();saveChat();};
+    d.appendChild(del);
   }
-});
-
-function startChat() {
-  history = []; chatId = Date.now(); chatTitle = ""; $("chat").innerHTML = "";
-  add("مرحباً " + (user.displayName ? user.displayName.split(" ")[0] : "صديقي") + "، كيف يمكنني مساعدتك؟", "bot");
+  if(imgUrl){let i=document.createElement("img");i.src=imgUrl;d.appendChild(i);}
+  if(text){let s=document.createElement("span");s.innerHTML=format(text);d.appendChild(s);}
+  $("chat").appendChild(d);$("chat").scrollTop=$("chat").scrollHeight;return d;
 }
-function add(text, cls, imgUrl) {
-  let d = document.createElement("div");
-  d.className = cls;
-  if (imgUrl) { let i = document.createElement("img"); i.src = imgUrl; d.appendChild(i); }
-  if (text) { let s = document.createElement("span"); s.innerHTML = format(text); d.appendChild(s); }
-  $("chat").appendChild(d);
-  $("chat").scrollTop = $("chat").scrollHeight;
-  return d;
+function renderHistory(){
+  $("chat").innerHTML="";
+  history.forEach((m,i)=>add(m.parts.map(p=>p.text||"").join(" "),m.role==="user"?"user":"bot",null,i));
 }
-function loadChats() { return JSON.parse(localStorage.getItem("chats_" + user.uid) || "[]"); }
-function saveChat() {
-  if (!history.length) return;
-  let old = loadChats().find(c => c.id === chatId);
-  let chats = loadChats().filter(c => c.id !== chatId);
-  let clean = history.map(m => ({role: m.role, parts: m.parts.map(p => p.inline_data ? {text: "[صورة]"} : p)}));
-  let firstText = (clean.find(m => m.role === "user") || clean[0]).parts.map(p => p.text || "").join(" ");
-  chats.unshift({id: chatId, title: chatTitle || firstText.slice(0,40), date: new Date().toLocaleString("ar"), messages: clean, pinned: old ? old.pinned : false});
+function saveChat(){
+  if(!history.length)return;
+  let old=loadChats().find(c=>c.id===chatId);
+  let chats=loadChats().filter(c=>c.id!==chatId);
+  let clean=history.map(m=>({role:m.role,parts:m.parts.map(p=>p.inline_data?{text:"[صورة]"}:p)}));
+  let first=(clean.find(m=>m.role==="user")||clean[0]).parts.map(p=>p.text||"").join(" ");
+  chats.unshift({id:chatId,title:chatTitle||first.slice(0,40),date:new Date().toLocaleString("ar"),messages:clean,pinned:old?old.pinned:false});
   storeChats(chats.slice(0,50));
 }
-function showList() {
-  let chats = loadChats().sort((a,b) => (b.pinned?1:0) - (a.pinned?1:0));
-  $("list").innerHTML = chats.length ? "" : "<p>ما في محادثات محفوظة بعد</p>";
-  chats.forEach(c => {
-    let d = document.createElement("div");
-    d.className = "chatItem";
-    d.innerHTML = "<b></b><br><small>" + c.date + "</small>";
-    d.querySelector("b").textContent = (c.pinned ? "📌 " : "") + c.title;
-    let timer = null, longPressed = false;
-    d.addEventListener("touchstart", () => {
-      longPressed = false;
-      timer = setTimeout(() => { longPressed = true; openMenu(c); }, 500);
-    });
-    d.addEventListener("touchend", () => clearTimeout(timer));
-    d.addEventListener("touchmove", () => clearTimeout(timer));
-    d.addEventListener("contextmenu", e => { e.preventDefault(); openMenu(c); });
-    d.onclick = () => {
-      if (longPressed) return;
-      chatId = c.id; chatTitle = c.title; history = c.messages; $("chat").innerHTML = "";
-      history.forEach(m => add(m.parts.map(p => p.text || "").join(" "), m.role === "user" ? "user" : "bot"));
-      $("panel").style.display = "none";
-    };
+function showList(){
+  let chats=loadChats().sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
+  $("list").innerHTML=chats.length?"":"<p>ما في محادثات محفوظة بعد</p>";
+  chats.forEach(c=>{
+    let d=document.createElement("div");d.className="chatItem";
+    d.innerHTML="<b></b><br><small>"+c.date+"</small>";
+    d.querySelector("b").textContent=(c.pinned?"📌 ":"")+c.title;
+    let timer,longPressed=false;
+    d.addEventListener("touchstart",()=>{longPressed=false;timer=setTimeout(()=>{longPressed=true;openMenu(c);},500);});
+    d.addEventListener("touchend",()=>clearTimeout(timer));
+    d.addEventListener("touchmove",()=>clearTimeout(timer));
+    d.addEventListener("contextmenu",e=>{e.preventDefault();openMenu(c);});
+    d.onclick=()=>{if(longPressed)return;chatId=c.id;chatTitle=c.title;history=c.messages;renderHistory();$("panel").style.display="none";};
     $("list").appendChild(d);
   });
 }
-async function makeTitle() {
-  try {
-    chatTitle = (await askWorker({contents: [{role:"user", parts:[{text:"اعط عنواناً قصيراً من كلمتين أو ثلاث كلمات لهذه المحادثة، العنوان فقط بدون أي شرح:\n" + history.map(m => m.parts.map(p => p.text || "[صورة]").join(" ")).join("\n")}]}]})).trim().slice(0,40);
-    saveChat();
-  } catch(e) {}
+async function makeTitle(){
+  try{chatTitle=(await askWorker({contents:[{role:"user",parts:[{text:"اعط عنواناً قصيراً من كلمتين أو ثلاث كلمات لهذه المحادثة، العنوان فقط:\n"+history.map(m=>m.parts.map(p=>p.text||"[صورة]").join(" ")).join("\n")}]}]})).trim().slice(0,40);saveChat();}catch(e){}
 }
-async function askGemini() {
-  let mem = loadMemory();
-  let memText = mem.length ? "\nمعلومات تتذكرها عن المستخدم من محادثات سابقة، استخدمها بشكل طبيعي: " + mem.join("، ") : "";
+async function askGemini(){
+  let mem=loadMemory();
+  let memText=mem.length?"\nمعلومات تتذكرها عن المستخدم، استخدمها بشكل طبيعي: "+mem.join("، "):"";
+  let modes={friend:"كن صديقاً ودوداً ومتفاعلاً واسأل سؤالاً يكمل الحديث أحياناً.",study:"كن مساعد مذاكرة: اشرح ببساطة خطوة خطوة واسأل أسئلة للتأكد من الفهم.",ideas:"كن شريك أفكار: اقترح أفكاراً عملية ومبدعة وطوّر فكرة المستخدم."};
   return askWorker({
-    system_instruction: {parts: [{text: "أنت MindMate، صديق ذكي ودود. لا تذكر صانعك أبداً من نفسك ولا في التحية ولا في أي رد عادي. فقط إذا سألك المستخدم مباشرة مين صنعك أو مين عملك أو مين مطورك، قل إن صانعك زيكي ميت، مطور شاب عم يبني مشاريع ذكاء اصطناعي من موبايلو وكل يوم يطورك ويحسنك، واشكره. رد بنفس لغة المستخدم ولهجته وبأسلوب بسيط ومتفاعل، واسأل سؤالاً يكمل الحديث أحياناً." + memText}]},
-    contents: history
+    system_instruction:{parts:[{text:"أنت MindMate، صديق ذكي ودود. اسم المستخدم "+user.displayName+". "+modes[mode]+" لا تذكر صانعك أبداً من نفسك. فقط إذا سألك المستخدم مباشرة مين صنعك أو مين عملك أو مين مطورك، قل إن صانعك زيكي ميت، مطور شاب عم يبني مشاريع ذكاء اصطناعي من موبايلو وكل يوم يطورك ويحسنك، واشكره. رد بنفس لغة المستخدم ولهجته وبأسلوب بسيط."+memText}]},
+    contents:history
   });
 }
-async function sendText(text) {
-  add(text, "user");
-  history.push({role:"user", parts:[{text}]});
-  saveChat();
-  rememberFacts(text);
-  let wait = add("عم فكر...", "bot");
-  try {
-    let reply = await askGemini();
-    wait.innerHTML = format(reply);
-    history.push({role:"model", parts:[{text: reply}]});
-    saveChat();
-    if (!chatTitle) makeTitle();
-    return reply;
-  } catch(e) {
-    wait.textContent = "صار خطأ، جرّب مرة تانية";
-    return null;
-  }
+async function getReply(wait){
+  try{
+    let reply=await askGemini();
+    let idx=history.length;history.push({role:"model",parts:[{text:reply}]});
+    wait.className="bot";wait.innerHTML="";
+    let del=document.createElement("button");del.className="delMsg";del.textContent="✕";
+    del.onclick=()=>{history.splice(idx,1);renderHistory();saveChat();};
+    let s=document.createElement("span");s.innerHTML=format(reply);wait.append(del,s);
+    saveChat();if(!chatTitle)makeTitle();return reply;
+  }catch(e){wait.className="bot";wait.textContent="أنا هون، بس الاتصال تعب شوي. ابعتها مرة تانية 💙";return null;}
 }
-async function send() {
-  let text = $("msg").value.trim();
-  if (!text && !pendingImage) return;
-  $("msg").value = "";
-  fixBox();
-  if (!pendingImage) { sendText(text); return; }
-  let img = pendingImage;
-  pendingImage = null; $("preview").style.display = "none"; $("file").value = "";
-  add(text, "user", img.url);
-  history.push({role:"user", parts:[{inline_data:{mime_type:img.mime, data:img.data}}, {text: text || "شو هاي الصورة؟ اوصفلي ياها"}]});
-  saveChat();
-  if (text) rememberFacts(text);
-  let wait = add("عم فكر...", "bot");
-  try {
-    let reply = await askGemini();
-    wait.innerHTML = format(reply);
-    history.push({role:"model", parts:[{text: reply}]});
-    saveChat();
-    if (!chatTitle) makeTitle();
-  } catch(e) {
-    wait.textContent = "صار خطأ، جرّب مرة تانية";
+async function sendText(text){
+  let idx=history.length;add(text,"user",null,idx);
+  history.push({role:"user",parts:[{text}]});saveChat();rememberFacts(text);
+  if(text.includes("الصعلوك")){
+    let reply="🎉🤫 الصعلوك وصل! احتفال سري بلش 🎊💙";
+    let rIdx=history.length;history.push({role:"model",parts:[{text:reply}]});add(reply,"bot",null,rIdx);saveChat();return reply;
   }
+  let wait=add("💭 عم فكر","bot thinking");
+  return getReply(wait);
 }
-$("send").onclick = send;
-$("msg").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } };
+async function send(){
+  let text=$("msg").value.trim();if(!text&&!pendingImage)return;
+  $("msg").value="";fixBox();
+  if(!pendingImage){sendText(text);return;}
+  let img=pendingImage;pendingImage=null;$("preview").style.display="none";$("file").value="";
+  let idx=history.length;add(text,"user",img.url,idx);
+  history.push({role:"user",parts:[{inline_data:{mime_type:img.mime,data:img.data}},{text:text||"شو هاي الصورة؟ اوصفلي ياها"}]});
+  saveChat();if(text)rememberFacts(text);
+  let wait=add("💭 عم فكر","bot thinking");getReply(wait);
+}
+$("send").onclick=send;
+$("msg").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}};
 </script>
 </body>
 </html>
