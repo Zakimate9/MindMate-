@@ -17,6 +17,7 @@ header button svg{width:18px;height:18px;fill:#1d4ed8;display:block}
 body.dark #login{background:#1e3a8a}
 #login input{width:100%;max-width:320px;padding:14px;border-radius:12px;border:2px solid #2563eb;background:#eff6ff;color:#172554;font-size:16px}
 #login button{width:100%;max-width:320px;padding:14px;border:0;border-radius:12px;background:#1d4ed8;color:#fff;font-size:17px}
+#login #google{background:#eff6ff;color:#1d4ed8;border:2px solid #2563eb}
 #app{flex:1;display:none;flex-direction:column;max-width:600px;width:100%;margin:auto;min-height:0;background:#dbeafe}
 body.dark #app{background:#1e3a8a}
 #chat{flex:1;overflow-y:auto;padding:14px}
@@ -40,6 +41,7 @@ body.dark #bar{background:#172554}
 .round.rec{background:#dc2626}
 #panel{position:fixed;top:0;right:0;width:85%;max-width:350px;height:100%;background:#bfdbfe;color:#172554;z-index:10;padding:18px;overflow-y:auto;display:none;box-shadow:-4px 0 20px rgba(0,0,0,.25)}
 body.dark #panel{background:#1e3a8a;color:#eff6ff}
+#photo{width:70px;height:70px;border-radius:50%;display:none}
 .chatItem,.memItem{background:#dbeafe;border:1px solid #60a5fa;border-radius:12px;padding:12px;margin:10px 0;cursor:pointer;user-select:none;-webkit-user-select:none}
 body.dark .chatItem,body.dark .memItem{background:#2563eb}
 .memItem{cursor:default;display:flex;justify-content:space-between;gap:8px}
@@ -77,7 +79,7 @@ body.dark .chatItem,body.dark .memItem{background:#2563eb}
 
 <div id="panel">
 <button id="closePanel">✕</button>
-<div style="text-align:center"><h3 id="pname"></h3><p id="pphone"></p></div>
+<div style="text-align:center"><img id="photo"><h3 id="pname"></h3><p id="pphone"></p></div>
 <button id="newChat">＋ محادثة جديدة</button>
 <h3>الوضع</h3>
 <div>
@@ -101,6 +103,8 @@ body.dark .chatItem,body.dark .memItem{background:#2563eb}
 
 <div id="login">
 <h2>MindMate 💙</h2>
+<button id="google">تسجيل الدخول بـ Google</button>
+<small>أو بالاسم ورقم الموبايل</small>
 <input id="name" placeholder="اسمك">
 <input id="phone" type="tel" inputmode="tel" placeholder="رقم الموبايل">
 <button id="loginBtn">دخول</button>
@@ -122,10 +126,13 @@ body.dark .chatItem,body.dark .memItem{background:#2563eb}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const firebaseConfig={apiKey:"AIzaSyAeGEgmVROw-FmbNNYFyk8w8wTZpu6DnfU",authDomain:"mindmate-cb0ad.firebaseapp.com",projectId:"mindmate-cb0ad",storageBucket:"mindmate-cb0ad.firebasestorage.app",messagingSenderId:"820775493565",appId:"1:820775493565:web:d86ca738e9a198241efcd4"};
 const WORKER_URL="https://throbbing-mountain-adcb.zekimate9.workers.dev";
-const db=getFirestore(initializeApp(firebaseConfig));
+const app=initializeApp(firebaseConfig);
+const db=getFirestore(app);
+const auth=getAuth(app);
 const $=id=>document.getElementById(id);
 let user=null,history=[],chatId=Date.now(),chatTitle="",menuChat=null,pendingImage=null;
 let voiceMode=false,recognizer=null,mode=localStorage.getItem("mode")||"friend",syncTimer=null;
@@ -199,6 +206,14 @@ function showMemory(){
 function updateModes(){document.querySelectorAll(".modeBtn").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));}
 document.querySelectorAll(".modeBtn").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;localStorage.setItem("mode",mode);updateModes();syncCloud();});
 
+$("google").onclick=async()=>{
+  try{
+    let r=await signInWithPopup(auth,new GoogleAuthProvider());
+    user={uid:r.user.uid,displayName:r.user.displayName||"صديقي",email:r.user.email||"",photo:r.user.photoURL||""};
+    localStorage.setItem("mindmateUser",JSON.stringify(user));
+    await enterApp();
+  }catch(e){alert("ما زبط دخول Google، جرّب مرة تانية");}
+};
 $("loginBtn").onclick=async()=>{
   let name=$("name").value.trim(),phone=$("phone").value.replace(/[^\d+]/g,"");
   if(!name||phone.length<7){alert("حط اسمك ورقم موبايلك");return;}
@@ -206,11 +221,12 @@ $("loginBtn").onclick=async()=>{
   localStorage.setItem("mindmateUser",JSON.stringify(user));
   await enterApp();
 };
-$("out").onclick=()=>{localStorage.removeItem("mindmateUser");location.reload();};
+$("out").onclick=async()=>{try{await signOut(auth);}catch(e){}localStorage.removeItem("mindmateUser");location.reload();};
 async function enterApp(){
   $("login").style.display="none";$("app").style.display="flex";
   $("leftBtns").style.display="inline";$("archiveBtn").style.display="block";
-  $("pname").textContent=user.displayName;$("pphone").textContent=user.uid;
+  $("pname").textContent=user.displayName;$("pphone").textContent=user.email||user.uid;
+  $("photo").src=user.photo||"";$("photo").style.display=user.photo?"inline":"none";
   await loadCloud();startChat();
 }
 let savedUser=JSON.parse(localStorage.getItem("mindmateUser")||"null");
